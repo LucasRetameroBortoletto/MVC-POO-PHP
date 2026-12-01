@@ -23,4 +23,15 @@ INSERT INTO chamados (titulo, descrição, prioridade, status) VALUES (
     'Concluido'
 );
 
+CREATE TABLE IF NOT EXISTS tecnicos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    especialidade VARCHAR(255) NOT NULL,
+    ativo BOOLEAN NOT NULL DEFAULT true
+);
+
+ALTER TABLE chamados
+ADD COLUMN tecnico_id INT REFERENCES tecnicos(id) ON DELETE SET NULL;
+
+
 SELECT * FROM chamados ; 

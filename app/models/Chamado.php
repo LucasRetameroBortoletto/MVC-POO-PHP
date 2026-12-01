@@ -15,9 +15,12 @@ class Chamado {
     }
 
     public function listarTodos(): array {
-        $sql = "SELECT * FROM chamados ORDER BY id DESC";
+        $sql = "SELECT c.*, t.nome AS tecnico_nome
+                FROM chamados c
+                LEFT JOIN tecnicos t ON c.tecnico_id = t.id
+                ORDER BY c.id DESC";
         $stmt = $this->pdo->query($sql);
-        return $stmt->fetchAll(); 
+        return $stmt->fetchAll();
     }
 
     public function buscarPorId(int $id): ?array {
@@ -30,13 +33,13 @@ class Chamado {
     }
 
     public function criar(string $titulo, string $descricao, string $prioridade = 'Media') : bool{
-        $sql = "INSERT INTO chamados (titulo, descrição, prioridade)  VALUES (:titulo, :descricao, :prioridade)";
+        $sql = "INSERT INTO chamados (titulo, descrição, prioridade) VALUES (:titulo, :descricao, :prioridade)";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
-        $stmt->bindParam(':descricao', $titulo, PDO::PARAM_STR);
-        $stmt->bindParam(':prioridade', $titulo, PDO::PARAM_STR);
+        $stmt->bindParam(':descricao', $descricao, PDO::PARAM_STR);
+        $stmt->bindParam(':prioridade', $prioridade, PDO::PARAM_STR);
 
-        return $stmt -> execute();
+        return $stmt->execute();
     }
 
 
@@ -64,15 +67,12 @@ class Chamado {
         return $stmt->execute();
     }
 
-        public function listarPorStatus(string $status): array {
-            $sql = "SELECT * FROM chamados WHERE status = :status";
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->bindParam(':status', $status , PDO::PARAM_STR);
-            $stmt->execute();
-            $resultado = $stmt->fetch();
-                
-            return $resultado ?: null;
-        
+    public function listarPorStatus(string $status): array {
+        $sql = "SELECT * FROM chamados WHERE status = :status";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 }
 
