@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\controller;
 
 use App\models\Chamado;
+use FilterIterator;
 
 class ChamadoController {
     public function index(): void {
@@ -23,6 +24,13 @@ class ChamadoController {
         echo json_encode($lista, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
 
+    public function filtrar(string $status): void {
+        $chamadoModel = new Chamado();
+        $filtro = $chamadoModel -> listarPorStatus($status);
+
+        header('Content-Type: application;json;charset=UTF-8');
+        echo json_encode($filtro, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    }
 }
 
 
