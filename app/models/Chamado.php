@@ -74,6 +74,10 @@ protected string $tabela = 'chamados';
         $stmt->execute();
         return $stmt->fetchAll();
     }
+
+    public function editar(int $id) : void {
+        
+    }
 }
 
 
