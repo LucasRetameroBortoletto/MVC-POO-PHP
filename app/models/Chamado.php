@@ -1,25 +1,25 @@
 <?php 
+
+
 declare(strict_types=1);
 
 namespace App\models;
 
 use Config\Database;
+
 use PDO;
 
-class Chamado {
-    private PDO $pdo;
+class Chamado extends BaseModel{
 
-    public function __construct()
-    {
-        $this->pdo = Database::getConexao();
-    }
+protected string $tabela = 'chamados';
 
     public function listarTodos(): array {
-        $sql = "SELECT c.*, t.nome AS tecnico_nome
-                FROM chamados c
+        $sql = "SELECT c.id, c.titulo, c.descrição AS descricao, c.prioridade, c.status, c.criado_em, t.nome AS tecnico_nome
+                FROM chamados AS c
                 LEFT JOIN tecnicos t ON c.tecnico_id = t.id
                 ORDER BY c.id DESC";
         $stmt = $this->pdo->query($sql);
+
         return $stmt->fetchAll();
     }
 

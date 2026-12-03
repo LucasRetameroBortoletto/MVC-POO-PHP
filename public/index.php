@@ -1,6 +1,8 @@
 <?php 
 declare(strict_types=1);
 
+session_start();
+
 $autoLoadPath = __DIR__ . '/../vendor/autoload.php';
 
 if (!file_exists($autoLoadPath)) {

@@ -13,7 +13,7 @@ class TecnicoController {
 
     public function index(): void {
         $tecnicoModel = new Tecnico();
-        $tecnicos = $tecnicoModel->listarAtivos();
+        $tecnicos = $tecnicoModel->listarTodos();
 
         echo "<h2>Logitech Sistemas - Listagem de técnicos ativos</h2>";
 
@@ -29,7 +29,7 @@ class TecnicoController {
         echo "</table>";
     }
 
-    public function exibir(): void {
+    public function exibirAtivos(): void {
         $tecnicoModel = new Tecnico();
         $lista = $tecnicoModel->listarAtivos();
 
@@ -38,7 +38,7 @@ class TecnicoController {
     }
 
     public function criar(): void {
-        echo "<h2>Logitech Sistemas - Formulário de novo chamado</h2>";
+        echo "<h2>Logitech Sistemas - Formulário de novo tecnico</h2>";
     }
 
 
@@ -58,5 +58,24 @@ class TecnicoController {
         echo "<h1>Erro 404</h1><p>Técnico #" . $this->e($id) . " não encontrado.</p>";
     }
 
+    public function excluir(string $id = '0'): void {
+        $id = (int) $id;
+        $tecnicoModel = new Tecnico();
+
+        if ($tecnicoModel->buscarPorId($id) === null) {
+            http_response_code(404);
+            echo "<h1>Erro 404</h1><p>Técnico #" . $this->e($id) . " não encontrado.</p>";
+            return;
+        }
+
+        if ($tecnicoModel->excluir($id)) {
+            echo "<h2>Técnico #" . $this->e($id) . " excluído com sucesso!</h2>";
+        } else {
+            http_response_code(500);
+            echo "<h2>Erro ao excluir o técnico #" . $this->e($id) . "</h2>";
+        }
+
+        echo "<p><a href='/tecnico'>Voltar para a listagem</a></p>";
+    }
 
 }
