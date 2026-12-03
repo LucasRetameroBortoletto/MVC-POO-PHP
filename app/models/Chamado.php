@@ -24,7 +24,7 @@ protected string $tabela = 'chamados';
     }
 
     public function buscarPorId(int $id): ?array {
-        $sql = "SELECT * FROM chamados WHERE id = :id";
+        $sql = "SELECT id, titulo, descrição AS descricao, prioridade, status, criado_em, tecnico_id FROM chamados WHERE id = :id";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':id', $id , PDO::PARAM_INT);
         $stmt->execute();
@@ -75,9 +75,6 @@ protected string $tabela = 'chamados';
         return $stmt->fetchAll();
     }
 
-    public function editar(int $id) : void {
-        
-    }
 }
 
 

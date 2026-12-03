@@ -23,6 +23,7 @@
             <strong>#<?= $c['id'] ?> - <?= htmlspecialchars($c['titulo']) ?></strong>
             [<?= htmlspecialchars($c['descricao']) ?> | <?= htmlspecialchars($c['prioridade']) ?> | <?= htmlspecialchars($c['status']) ?>]
             - Técnico: <?= htmlspecialchars($c['tecnico_nome'] ?? 'Não atribuído') ?>
+            <a href="?url=chamado/editar/<?= $c['id'] ?>">Editar</a>
             <form action="?url=chamado/excluir" method="POST">
                 <input type="hidden" name="id" value="<?= $c['id'] ?>">
                 <button type="submit"> Excluir</button>

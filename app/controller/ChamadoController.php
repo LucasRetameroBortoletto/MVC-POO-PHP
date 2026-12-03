@@ -10,7 +10,7 @@ class ChamadoController {
 
     private function validarDadosChamado(string $titulo, string $descricao, string $prioridade ): array {
         $erros = [];
-        $prioridadePermitidas = ['Baixo', 'Media', 'Alta']; 
+        $prioridadePermitidas = ['Baixa', 'Media', 'Alta']; 
         if(mb_strlen($titulo) < 5 || mb_strlen($titulo) > 120) {
             $erros[] = 'O título deve conter entre 5 e 120 caracteres';
         }
@@ -19,7 +19,7 @@ class ChamadoController {
             $erros[] = 'A descrição deve conter no minimo 10 caracteres';
         }
 
-        if(in_array($prioridade, $prioridadePermitidas, true)) {
+        if(!in_array($prioridade, $prioridadePermitidas, true)) {
             $erros[] = 'Essa não uma prioridade permitida';
         }
 
@@ -60,19 +60,19 @@ class ChamadoController {
 
         //Limpa os dados(sanitização)
         $titulo = trim((string) ($_POST['titulo'] ?? ''));
-        $descrição = trim((string) ($_POST['descrição'] ?? ''));
-        $prioridade = trim((string) ($_POST['prioridade'] ?? 'Média'));
+        $descricao = trim((string) ($_POST['descricao'] ?? ''));
+        $prioridade = trim((string) ($_POST['prioridade'] ?? 'Media'));
 
         //Validação de regras de negócio 
 
-        $erros = $this->validarDadosChamado($titulo, $descrição, $prioridade);
+        $erros = $this->validarDadosChamado($titulo, $descricao, $prioridade);
 
         if(!empty($erros)){
             $_SESSION['flash_erros'] = $erros;
 
-            $_SESSION['flash_erros'] = [
+            $_SESSION['flash_old'] = [
                 'titulo' => $titulo,
-                'descrição' => $descrição,
+                'descricao' => $descricao,
                 'prioridade' => $prioridade
             ];
 
@@ -81,7 +81,7 @@ class ChamadoController {
 
         $chamadoModel = new Chamado();
 
-        $sucesso = $chamadoModel->criar($titulo, $descrição, $prioridade);
+        $sucesso = $chamadoModel->criar($titulo, $descricao, $prioridade);
         
         if($sucesso) {
             $_SESSION['flash_mensagem'] = 'Chamado técnico aberto com sucesso';
@@ -127,6 +127,57 @@ class ChamadoController {
         $chamadoModel->excluir($id);
         $_SESSION['flash_mensagem'] = "Chamado #{$id} removido com sucesso";
         $this->redirecionar('?url=chamado/index');
+    }
+
+
+    //atualizar
+        public function atualizar(): void {
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Método HTTP não permitido');
+        }
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        if(!$id || $id <= 0) {
+            $_SESSION['flash_mensagem'] = 'ID de chamado inválido';
+            $this->redirecionar('?url=chamado/index');
+        }
+
+        $titulo = trim((string) ($_POST['titulo'] ?? ''));
+        $descricao = trim((string) ($_POST['descricao'] ?? ''));
+        $prioridade = trim((string) ($_POST['prioridade'] ?? 'Media'));
+        $status = trim((string) ($_POST['status'] ?? 'Aberto'));
+
+        
+        
+        $erros = $this->validarDadosChamado($titulo, $descricao, $prioridade);
+
+        if(!empty($erros)) {
+            $_SESSION['flash_erros'] = $erros;
+            $this->redirecionar("?url=chamado/editar/{$id}");
+        } else {
+            $chamadoModel = new Chamado();
+            $chamadoModel->atualizar($id, $titulo, $descricao, $prioridade, $status);
+
+            $_SESSION['flash_mensagem'] = "Chamado #{$id} atualizado com sucesso";
+            $this->redirecionar('?url=chamado/index');
+        }
+        
+    }
+
+    public function editar(string $id): void {
+        $chamadoModel = new Chamado();
+        $chamado = $chamadoModel -> buscarPorId((int) $id);
+         if ($chamado === null) {
+            $_SESSION['flash_mensagem'] = "Chamado #{$id} não encontrado";
+            
+            $this->redirecionar('?url=chamado/index');
+         }
+
+            $erros = $_SESSION['flash_erros'] ?? [];
+            unset($_SESSION['flash_erros']);
+
+         require __DIR__ . '/../views/chamados/atualizar.php';
     }
 
 
