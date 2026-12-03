@@ -124,6 +124,12 @@ class ChamadoController {
         }
 
         $chamadoModel = new Chamado();
+        $chamadoAtual = $chamadoModel->buscarPorId($id);
+        if($chamadoAtual === null || $chamadoAtual['status'] === 'Concluido') {
+            $_SESSION['flash_mensagem'] = 'Não é possivel excluir um chamado inexistente ou com status concluido';
+            $this->redirecionar('?url=chamado/index');
+        }
+
         $chamadoModel->excluir($id);
         $_SESSION['flash_mensagem'] = "Chamado #{$id} removido com sucesso";
         $this->redirecionar('?url=chamado/index');
@@ -152,11 +158,24 @@ class ChamadoController {
         
         $erros = $this->validarDadosChamado($titulo, $descricao, $prioridade);
 
+                  $chamadoModel = new Chamado();
+
+            $chamadoAtual = $chamadoModel->buscarPorId($id);
+
+            if($chamadoAtual === null) {
+                $this->redirecionar('?url=chamado/index');
+            }
+
+            if($chamadoAtual['status'] === 'Concluido' && $chamadoAtual['prioridade'] !== $prioridade) {
+                $erros[] = 'Chamados concluídos não podem ter sua prioridade alterada';
+            }
+        
+
         if(!empty($erros)) {
             $_SESSION['flash_erros'] = $erros;
             $this->redirecionar("?url=chamado/editar/{$id}");
         } else {
-            $chamadoModel = new Chamado();
+
             $chamadoModel->atualizar($id, $titulo, $descricao, $prioridade, $status);
 
             $_SESSION['flash_mensagem'] = "Chamado #{$id} atualizado com sucesso";
@@ -177,7 +196,7 @@ class ChamadoController {
             $erros = $_SESSION['flash_erros'] ?? [];
             unset($_SESSION['flash_erros']);
 
-         require __DIR__ . '/../views/chamados/atualizar.php';
+         require __DIR__ . '/../views/chamados/editar.php';
     }
 
 
