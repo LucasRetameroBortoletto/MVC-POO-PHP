@@ -3,13 +3,7 @@ use App\core\View;
 ?>
 <h2>Editar chamado #<?= (int) $chamado['id'] ?></h2>
 
-<?php if (!empty($erros)): ?>
-    <ul>
-        <?php foreach ($erros as $erro): ?>
-            <li><?= View::escapar($erro) ?></li>
-        <?php endforeach; ?>
-    </ul>
-<?php endif; ?>
+<?php require __DIR__ . '/../partials/alertas.php'; ?>
 
 <form action="?url=chamado/atualizar" method="POST">
     <input type="hidden" name="id" value="<?= (int) $chamado['id'] ?>">

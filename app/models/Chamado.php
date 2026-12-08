@@ -68,7 +68,11 @@ protected string $tabela = 'chamados';
     }
 
     public function listarPorStatus(string $status): array {
-        $sql = "SELECT * FROM chamados WHERE status = :status";
+        $sql = "SELECT c.id, c.titulo, c.descrição AS descricao, c.prioridade, c.status, c.criado_em, t.nome AS tecnico_nome
+                FROM chamados AS c
+                LEFT JOIN tecnicos t ON c.tecnico_id = t.id
+                WHERE c.status = :status
+                ORDER BY c.id DESC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':status', $status, PDO::PARAM_STR);
         $stmt->execute();

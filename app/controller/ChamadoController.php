@@ -30,7 +30,16 @@ class ChamadoController extends BaseController
     public function index(): void
     {
         $chamadoModel = new Chamado();
-        $chamados = $chamadoModel->listarTodos();
+
+        $statusPermitidos = ['Aberto', 'Em andamento', 'Concluido'];
+        $statusFiltro = trim((string) ($_GET['status'] ?? ''));
+
+        if (in_array($statusFiltro, $statusPermitidos, true)) {
+            $chamados = $chamadoModel->listarPorStatus($statusFiltro);
+        } else {
+            $statusFiltro = '';
+            $chamados = $chamadoModel->listarTodos();
+        }
 
         $mensagem = $_SESSION['flash_mensagem'] ?? null;
         unset($_SESSION['flash_mensagem']);
@@ -38,6 +47,7 @@ class ChamadoController extends BaseController
         $this->render('chamados/listar', [
             'chamados' => $chamados,
             'mensagem' => $mensagem,
+            'statusFiltro' => $statusFiltro,
         ]);
     }
 
