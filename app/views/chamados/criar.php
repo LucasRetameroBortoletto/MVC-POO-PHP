@@ -6,6 +6,7 @@ use App\core\View;
 <?php require __DIR__ . '/../partials/alertas.php'; ?>
 
 <form action="?url=chamado/salvar" method="POST">
+    <?= View::csrfField() ?>
     <label for="titulo">Título:</label><br>
     <input type="text" name="titulo" id="titulo" value="<?= View::escapar($dadosAntigos['titulo'] ?? '') ?>"><br><br>
 

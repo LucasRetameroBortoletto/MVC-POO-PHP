@@ -26,6 +26,7 @@ $statusAtual = $statusFiltro ?? '';
                 - Técnico: <?= View::escapar($c['tecnico_nome'] ?? 'Não atribuído') ?>
                 <a href="?url=chamado/editar/<?= (int) $c['id'] ?>">Editar</a>
                 <form action="?url=chamado/excluir" method="POST" style="display:inline;">
+                    <?= View::csrfField() ?>
                     <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
                     <button type="submit">Excluir</button>
                 </form>

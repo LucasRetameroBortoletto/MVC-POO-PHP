@@ -10,6 +10,17 @@ class View
         return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES, 'UTF-8');
     }
 
+    public static function csrfField(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        $token = self::escapar($_SESSION['csrf_token']);
+
+        return '<input type="hidden" name="csrf_token" value="' . $token . '">';
+    }
+
     public static function render(string $view, array $dados = [], string $layout = 'layouts/base'): void
     {
         $caminhoView = __DIR__ . "/../views/{$view}.php";

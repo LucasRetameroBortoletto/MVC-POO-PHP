@@ -7,6 +7,17 @@ use App\models\Chamado;
 
 class ChamadoController extends BaseController
 {
+    private function validarCsrf(): void
+    {
+        $tokenSessao = (string) ($_SESSION['csrf_token'] ?? '');
+        $tokenEnviado = (string) ($_POST['csrf_token'] ?? '');
+
+        if ($tokenSessao === '' || $tokenEnviado === '' || !hash_equals($tokenSessao, $tokenEnviado)) {
+            http_response_code(403);
+            exit('403 Forbidden: Token CSRF inválido ou ausente.');
+        }
+    }
+
     private function validarDadosChamado(string $titulo, string $descricao, string $prioridade): array
     {
         $erros = [];
@@ -71,6 +82,8 @@ class ChamadoController extends BaseController
             exit('Método HTTP não permitido.');
         }
 
+        $this->validarCsrf();
+
         $titulo = trim((string) ($_POST['titulo'] ?? ''));
         $descricao = trim((string) ($_POST['descricao'] ?? ''));
         $prioridade = trim((string) ($_POST['prioridade'] ?? 'Media'));
@@ -131,6 +144,8 @@ class ChamadoController extends BaseController
             exit('Método HTTP não permitido');
         }
 
+        $this->validarCsrf();
+
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
         if (!$id || $id <= 0) {
             $_SESSION['flash_mensagem'] = 'ID de chamado inválido';
@@ -155,6 +170,8 @@ class ChamadoController extends BaseController
             http_response_code(405);
             exit('Método HTTP não permitido');
         }
+
+        $this->validarCsrf();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
         if (!$id || $id <= 0) {
