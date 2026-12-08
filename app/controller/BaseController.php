@@ -3,19 +3,13 @@ declare(strict_types=1);
 
 namespace App\controller;
 
+use App\core\View;
+
 abstract class BaseController
 {
     protected function render(string $view, array $dados = []): void
     {
-        $caminho = __DIR__ . "/../views/{$view}.php";
-
-        if (!file_exists($caminho)) {
-            http_response_code(500);
-            exit("Erro: View '{$view}' não encontrada.");
-        }
-
-        extract($dados);
-        require $caminho;
+        View::render($view, $dados);
     }
 
     protected function redirect(string $url): void
