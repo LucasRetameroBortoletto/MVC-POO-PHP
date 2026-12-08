@@ -10,7 +10,7 @@ if (!file_exists($autoLoadPath)) {
     exit('Erro: execute "composer dump-autoload" para gerar o autoload.php');
 }
 
-require_once $autoLoadPath;
+require_once $autoLoadPath; 
 
 // Priorizar $_GET url senão, vamos pegar o URI
 if(isset($_GET['url'])){
